@@ -5,8 +5,7 @@ import { descriptorToArray } from "../services/faceService.js";
 import { encryptJSON } from "../services/cryptoService.js";
 import { uploadEncrypted, isConfigured as ipfsConfigured } from "../services/ipfsService.js";
 import * as chain from "../services/chainService.js";
-import { checkDuplicate, addToIndex } from "../services/dedupService.js";
-
+import { checkDuplicate, addToIndex, clearIndex } from "../services/dedupService.js";
 /**
  * RegisterForm
  * ------------
@@ -155,6 +154,21 @@ export default function RegisterForm({ account }) {
           Connect your wallet (top right) to register.
         </p>
       )}
+
+          <button
+        type="button"
+        className="btn btn--ghost"
+        style={{ marginTop: "10px" }}
+        onClick={() => {
+          if (confirm("Reset local face index? This clears biometric cache for duplicate face checks.")) {
+            clearIndex();
+            setStatus({ type: "ok", message: "✓ Local duplicate face index cleared!" });
+          }
+        }}
+        disabled={busy}
+      >
+        Clear Local Biometric Cache (Reset Face Registry)
+      </button>
 
       <ol className="steps">
         <Step n={1} step={step}>Check username (on-chain)</Step>

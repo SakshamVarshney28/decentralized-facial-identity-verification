@@ -43,7 +43,7 @@ export default function WebcamCapture({
   const [faceVisible, setFaceVisible] = useState(false);
   const [capturing, setCapturing] = useState(false);
 
-  const livenessPassed = true; // Bypassed for now
+  const livenessPassed = blinks >= requiredBlinks;
 
   // --- setup: models + camera ------------------------------------------------
   useEffect(() => {
@@ -156,7 +156,7 @@ export default function WebcamCapture({
           className={`dot ${livenessPassed ? "ok" : faceVisible ? "warn" : ""}`}
         />
         <span>
-          Liveness: Bypassed
+          Liveness: {livenessPassed ? "Detected" : "Not Detected (Please blink)"}
           {ear != null ? ` · EAR ${ear.toFixed(2)}` : ""}
         </span>
       </div>
@@ -191,10 +191,7 @@ function getHint({ phase, error, faceVisible, livenessPassed, blinks, requiredBl
   if (phase === "starting-camera") return "Starting camera…";
   if (phase !== "ready") return "";
   if (!faceVisible) return "Position your face in the frame.";
-  if (!livenessPassed)
-    return `Please blink ${requiredBlinks - blinks} more time${
-      requiredBlinks - blinks > 1 ? "s" : ""
-    } to prove liveness.`;
+  if (!livenessPassed) return "Please blink to prove liveness.";
   return "Liveness confirmed — you can capture now.";
 }
 

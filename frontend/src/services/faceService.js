@@ -124,13 +124,25 @@ export function earFromLandmarks(detectionWithLandmarks) {
 export function createBlinkDetector() {
   let sawClosed = false; // have we observed a closed eye since last open?
   let blinkCount = 0;
+  let maxEar = 0.0;
 
   return {
     push(ear) {
       if (ear == null) return { blinked: false, blinkCount, ear };
-      if (ear < EAR_CLOSED) {
+      
+      // Calibrate the user's open-eye baseline dynamically, ignoring anomalies
+      if (ear > maxEar && ear <= 0.36) {
+        maxEar = ear;
+      }
+
+      // Establish thresholds based on calibration, with a sane fallback
+      const baseline = maxEar > 0.15 ? maxEar : 0.25;
+      const closedThreshold = baseline * 0.88; // e.g. 0.211 for 0.24 baseline
+      const openThreshold = baseline * 0.96;   // e.g. 0.230 for 0.24 baseline
+
+      if (ear < closedThreshold) {
         sawClosed = true;
-      } else if (ear > EAR_OPEN && sawClosed) {
+      } else if (ear > openThreshold && sawClosed) {
         // eye reopened after having been closed -> one blink
         sawClosed = false;
         blinkCount += 1;
@@ -144,6 +156,7 @@ export function createBlinkDetector() {
     reset() {
       sawClosed = false;
       blinkCount = 0;
+      maxEar = 0.0;
     },
   };
 }
