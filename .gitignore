@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Environment / secrets
+.env
+frontend/.env
+*.local
+
+# Hardhat build artifacts
+artifacts/
+cache/
+typechain-types/
+
+# Vite build output
+frontend/dist/
+
+# face-api.js model weights (downloaded separately, see README)
+frontend/public/models/*.bin
+frontend/public/models/*-weights_manifest.json
+frontend/public/models/*.json
+!frontend/public/models/README.md
+
+# Deployed address artifact (regenerated on deploy)
+frontend/src/contracts/deployment.json
+
+# Logs / OS
+*.log
+.DS_Store
